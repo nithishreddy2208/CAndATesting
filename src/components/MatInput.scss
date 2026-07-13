@@ -1,0 +1,124 @@
+/* Hand-rolled Material-style underlined input that mimics indigo-pink theme. */
+.mat-form-field {
+  position: relative;
+  display: block;
+  width: 100%;
+  /* Match Material legacy row height (65px measured from the Angular DOM)
+     while still allowing the field to grow when a hint and an error need
+     to stack beneath the input. */
+  min-height: 65px;
+  padding-top: 18px;
+  padding-bottom: 4px;
+  box-sizing: border-box;
+
+  .mat-label {
+    position: absolute;
+    top: 20px;
+    left: 0;
+    pointer-events: none;
+    color: #000;
+    font-size: 16px;
+    line-height: 1.125;
+    transform-origin: 0 0;
+    transition:
+      transform 150ms cubic-bezier(0.25, 0.8, 0.25, 1),
+      color 150ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  &.mat-form-field--floating .mat-label {
+    transform: translateY(-25px) scale(0.75);
+  }
+
+  .mat-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mat-input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    outline: none;
+    font: inherit;
+    font-size: 16px;
+    color: #000;
+    padding: 4px 0;
+    width: 100%;
+    line-height: 1.125;
+  }
+
+  .mat-input:disabled {
+    color: rgba(0, 0, 0, 0.38);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .mat-input-suffix {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    img {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .mat-input-underline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* Anchored to the bottom of the input row (18px top padding + ~26px row
+       height) so the field can grow downward for hint/error subscripts
+       without the underline drifting away from the input. */
+    top: 44px;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.42);
+    pointer-events: none;
+  }
+
+  &.mat-form-field--focused .mat-input-underline {
+    height: 2px;
+    background: #000;
+  }
+
+  &.mat-form-field--error .mat-input-underline {
+    height: 2px;
+    background: #f44336;
+  }
+
+  &.mat-form-field--focused .mat-label {
+    color: #000;
+    padding-top: 15px;
+  }
+
+  /* date input — show native placeholder in muted color when empty */
+  .mat-input::-webkit-datetime-edit {
+    color: #000;
+  }
+
+  .mat-input-footer {
+    /* Stays in normal flow so the field grows when a hint and an error are
+       shown together. The 3px top margin keeps it clear of the underline,
+       which is anchored at top: 44px (input-row bottom) + 1px stroke. */
+    margin-top: 3px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .hint-text,
+  .error {
+    font-size: 75%;
+    line-height: 1.2;
+  }
+
+  .hint-text {
+    color: rgba(0, 0, 0, 0.54);
+  }
+
+  .error {
+    color: #ff2200;
+  }
+}

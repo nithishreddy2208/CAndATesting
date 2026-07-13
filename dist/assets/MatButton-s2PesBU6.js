@@ -1,0 +1,1 @@
+import{S as t,g as a,o as r}from"./i18n-CQhfZe0O.js";var o=t(a(),1),s=r(),n=(0,o.forwardRef)(function({variant:t="primary",className:a="",...r},o){return(0,s.jsx)("button",{ref:o,type:r.type??"button",className:`mat-button mat-button--${t} ${a}`,...r})});export{n as t};

@@ -1,0 +1,1 @@
+import{m as t,u as e}from"./jsx-runtime-gix89c-X.js";var n=t(e(),1);function o(t){(0,n.useEffect)(()=>{const e=document.title;return document.title=t,()=>{document.title=e}},[t])}export{o as t};

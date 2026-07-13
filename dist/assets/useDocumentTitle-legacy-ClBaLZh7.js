@@ -1,0 +1,1 @@
+System.register(["./i18n-legacy-DaL7iVgy.js"],function(t,e){var n,u,c;return t("t",function(t){(0,c.useEffect)(function(){var e=document.title;return document.title=t,function(){document.title=e}},[t])}),{setters:[function(t){n=t.S,u=t.g}],execute:function(){c=n(u(),1)}}});

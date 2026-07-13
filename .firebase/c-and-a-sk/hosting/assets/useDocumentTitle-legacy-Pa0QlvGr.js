@@ -1,0 +1,1 @@
+System.register(["./jsx-runtime-legacy-BN5YeRCw.js"],function(t,e){var n,u,c;return t("t",function(t){(0,c.useEffect)(function(){var e=document.title;return document.title=t,function(){document.title=e}},[t])}),{setters:[function(t){n=t.m,u=t.u}],execute:function(){c=n(u(),1)}}});

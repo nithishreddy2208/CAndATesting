@@ -1,0 +1,196 @@
+.register-page {
+  .main-layer {
+    width: 40%;
+    margin: 0 auto;
+    @media screen and (max-width: 678px) {
+      width: 100%;
+    }
+
+    .inner-layer {
+      .main-section {
+        height: 92vh;
+        overflow-y: scroll;
+        overflow-x: hidden;
+
+        .section-1 {
+          padding: 24px 16px 0;
+          flex-direction: column;
+          align-items: center;
+          gap: 16px;
+          align-self: stretch;
+
+          h1 {
+            font-size: 24px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 28.8px;
+            letter-spacing: 0.12px;
+            padding-bottom: 16px;
+            margin: 0;
+          }
+          h5 {
+            color: #000;
+            font-size: 16px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 24px;
+            letter-spacing: 0.08px;
+          }
+          p {
+            color: #000;
+            font-size: 16px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 24px;
+            letter-spacing: 0.08px;
+            margin: 0;
+          }
+          a {
+            text-decoration: underline;
+            color: #000;
+          }
+        }
+
+        .section-1.errorbox {
+          background: #df2826;
+          color: #fff;
+          align-self: stretch;
+          padding: 16px 24px !important;
+          h1 {
+            color: #fff !important;
+            font-size: 20px !important;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 30px !important;
+            letter-spacing: 0.1px;
+            margin: 0;
+          }
+          p {
+            color: #fff !important;
+            font-size: 14px !important;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 140% !important;
+            letter-spacing: 0.28px;
+            margin: 0;
+          }
+        }
+
+        .section-2 {
+          padding: 0 16px 24px;
+
+          .radio-section {
+            padding: 6% 0;
+            label {
+              color: #6d6660;
+              font-size: 12px;
+              font-style: normal;
+              font-weight: 400;
+              line-height: 18px;
+              letter-spacing: 0.24px;
+            }
+            .radio-option {
+              display: flex;
+              gap: 25px;
+              .input-radio {
+                span {
+                  padding-left: 8px;
+                  vertical-align: super;
+                }
+              }
+            }
+          }
+
+          .matField {
+            padding-bottom: 3%;
+          }
+
+          .error {
+            color: #df2826;
+            font-size: 12px;
+          }
+
+          .errinvalid {
+            position: relative;
+            top: -10px;
+          }
+
+          .benefit-section {
+            display: flex;
+            gap: 16px;
+            align-items: top;
+            padding: 32px 0 0;
+
+            .section-p p {
+              color: #000;
+              font-size: 14px;
+              font-style: normal;
+              font-weight: 400;
+              line-height: 21px;
+              letter-spacing: 0.28px;
+            }
+          }
+        }
+
+        .section-3 {
+          text-align: center;
+          padding: 8px 0;
+
+          button {
+            padding: 10px;
+            width: 75%;
+            margin: 0 auto;
+            color: #fff;
+            border-radius: 24px;
+            border: 2px solid #000;
+            background: #000;
+            text-align: center;
+            font-size: 16px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 24px;
+            letter-spacing: 0.08px;
+            cursor: pointer;
+          }
+          button:disabled {
+            border-radius: 24px;
+            border: 2px solid #c6c0b7;
+            background: #c6c0b7;
+            color: #fff;
+            cursor: not-allowed;
+          }
+        }
+
+        .section-6 {
+          margin-top: 5%;
+          margin-bottom: 5%;
+          text-align: center;
+          button {
+            padding: 10px;
+            width: 75%;
+            margin: 0 auto;
+            color: #000;
+            border-radius: 24px;
+            border: 2px solid #000;
+            background: #fff;
+            text-align: center;
+            font-size: 16px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 24px;
+            letter-spacing: 0.08px;
+            cursor: pointer;
+          }
+        }
+
+        .inhgt {
+          height: 188px;
+        }
+
+        .section-4 {
+          padding: 16px 0;
+        }
+      }
+    }
+  }
+}

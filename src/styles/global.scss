@@ -1,0 +1,320 @@
+/* stylelint-disable no-descending-specificity */
+
+/* Bootstrap 5 — same as Angular `angular.json` styles array */
+@use 'bootstrap/dist/css/bootstrap.min.css';
+
+/* ------------------------------------------------------------------ */
+/* Fonts — ported verbatim from src/styles.scss                       */
+/* ------------------------------------------------------------------ */
+@font-face {
+  font-family: CASansPro;
+  src: url('/assets/fonts/cna/c-a-sans-pro-light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: CASansPro;
+  src: url('/assets/fonts/cna/c-a-sans-pro-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: CASansPro;
+  src: url('/assets/fonts/cna/c-a-sans-pro-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Global resets / page-wide rules — ported from src/styles.scss      */
+/* ------------------------------------------------------------------ */
+* {
+  box-sizing: border-box;
+  font-family: CASansPro;
+  color: #000;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  background-color: #fff;
+}
+
+body {
+  margin: 0;
+}
+
+[pointer] {
+  cursor: pointer;
+}
+
+.boldtext {
+  border-bottom: 2px solid #000;
+  color: #000 !important;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.subboldtext {
+  color: #005eb8 !important;
+  font-style: normal;
+  font-weight: 700 !important;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.red,
+.error {
+  color: #ff2200;
+  font-size: 75%;
+}
+
+.green {
+  color: #009078;
+}
+
+.tiercolor {
+  color: #005eb8 !important;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+[text-left-align] {
+  text-align: left;
+}
+
+[text-center-align] {
+  text-align: center;
+}
+
+[text-right-align] {
+  text-align: right;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 24px;
+  height: 24px;
+  accent-color: #000;
+  cursor: pointer;
+}
+
+input[type='text'] {
+  display: block;
+}
+
+button:disabled {
+  border-radius: 24px;
+  border: 2px solid #c6c0b7;
+  background: #c6c0b7;
+}
+
+button:focus {
+  outline: none;
+}
+
+input[type='checkbox'] {
+  border-radius: 4px;
+  border: 1px solid #8e8e8e;
+  background: #fff;
+  color: #fff;
+}
+
+.errtext {
+  color: #ff2200 !important;
+}
+
+.barcode {
+  svg {
+    width: 100%;
+    height: 80px;
+  }
+  text {
+    color: #000;
+    font-family: CASansPro !important;
+    text-align: center;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 120%;
+    letter-spacing: 0.12px;
+  }
+}
+
+.custom-style {
+  background-color: #df2826;
+  width: 100% !important;
+  span {
+    color: white;
+    font-size: 16px;
+  }
+}
+
+.displayed {
+  margin: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.bg_overlay {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.75);
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  .loader_icon {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    @media only screen and (max-width: 600px) {
+      left: 0;
+      right: 0;
+    }
+  }
+  .load-header {
+    font-size: 14px;
+    color: #fff;
+  }
+  .sub-content {
+    font-size: 14px;
+  }
+}
+
+.dynamictxt {
+  h1 {
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 28.8px;
+    letter-spacing: 0.12px;
+    text-align: left;
+    margin: 0;
+    padding: 16px 0;
+  }
+  p {
+    color: #000;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 21px;
+    letter-spacing: 0.28px;
+  }
+  ul {
+    padding-left: 16px;
+    li {
+      color: #000;
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 140%;
+      letter-spacing: 0.08px;
+    }
+  }
+  .paratxt {
+    color: #000;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 140%;
+    letter-spacing: 0.08px;
+    margin: 0;
+  }
+  .textcenter-h1 {
+    text-align: center;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 140%;
+    letter-spacing: 0.08px;
+    margin: 0;
+    padding: 16px 0;
+  }
+}
+
+.Italictxt {
+  font-style: italic !important;
+  text-transform: lowercase !important;
+}
+
+a:focus {
+  outline: none;
+}
+
+a:hover {
+  text-decoration: none !important;
+}
+
+.membership-header-logo {
+  gap: 7px;
+  .img-awallet img,
+  .img-gwallet img {
+    width: 100%;
+    height: 40px;
+    cursor: pointer;
+  }
+}
+
+.logo-svg img,
+.logo-section img {
+  width: 56px !important;
+  height: 36px !important;
+}
+
+.img-logo img {
+  height: 36px !important;
+}
+
+.cnalogo {
+  width: 65px;
+  height: 61px;
+}
+
+/* ------------------------------------------------------------------ */
+/* MatInput / MatButton primitive helpers — used by hand-rolled        */
+/* Material-style inputs to mimic the indigo-pink prebuilt theme.      */
+/* Position-absolute hint/error mirrors Material's subscript wrapper.  */
+/* ------------------------------------------------------------------ */
+.mat-form-field {
+  position: relative;
+  display: block;
+  padding-top: 18px;
+  padding-bottom: 10px;
+}
+
+.mat-form-field .hint-text,
+.mat-form-field .error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: -8px;
+  font-size: 75%;
+  line-height: 1;
+}
+
+.mat-form-field .hint-text {
+  color: rgba(0, 0, 0, 0.54);
+}
+
+.mat-input::-webkit-datetime-edit {
+  color: #000;
+}
+
+.mat-form-field--empty-datetime .mat-input::-webkit-datetime-edit {
+  color: transparent;
+}
+
+.mat-label--floating {
+  color: rgba(0, 0, 0, 0.54);
+}

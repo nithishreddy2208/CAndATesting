@@ -1,0 +1,29 @@
+node_modules
+
+*.local
+.env.local
+.env.*.local
+.DS_Store
+angular-renders
+react-renders
+test-results-react
+test-results-angular
+visual-diff-report.html
+
+# --- Playwright automation framework ---
+.env.automation
+.env.automation.*.local
+
+# Generated report/artifact output (see reports/README.md) — keep the README tracked.
+/reports/*
+!/reports/README.md
+
+# Saved login sessions (see test-data/.auth/README.md) — keep the README tracked.
+/test-data/.auth/*
+!/test-data/.auth/README.md
+
+# Playwright's own caches/output, in case default locations are ever used.
+/playwright/.cache/
+/playwright-report/
+/test-results/
+/blob-report/

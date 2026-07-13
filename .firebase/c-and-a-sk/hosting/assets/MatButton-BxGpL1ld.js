@@ -1,0 +1,1 @@
+import{m as t,t as a,u as r}from"./jsx-runtime-gix89c-X.js";var s=t(r(),1),e=a(),m=(0,s.forwardRef)(function({variant:t="primary",className:a="",...r},s){return(0,e.jsx)("button",{ref:s,type:r.type??"button",className:`mat-button mat-button--${t} ${a}`,...r})});export{m as t};

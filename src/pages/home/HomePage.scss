@@ -1,0 +1,156 @@
+.home-page {
+  .main-layer {
+    width: 40%;
+    margin: 0 auto;
+    @media screen and (max-width: 678px) {
+      width: 100%;
+    }
+
+    .inner-layer {
+      .main-section {
+        padding: 16px 0 0;
+        height: 92vh;
+        overflow-y: scroll;
+        overflow-x: hidden;
+
+        .section-1 {
+          padding: 24px 16px;
+          flex-direction: column;
+          align-items: center;
+          gap: 16px;
+          align-self: stretch;
+
+          h1 {
+            font-size: 24px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 28.8px;
+            letter-spacing: 0.12px;
+            padding-bottom: 16px;
+            margin: 0;
+            .Italictxt {
+              font-style: italic;
+            }
+          }
+          p {
+            color: #000;
+            font-size: 14px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 24px;
+            letter-spacing: 0.08px;
+          }
+        }
+
+        .section-2 {
+          padding: 0 16px;
+          flex-direction: column;
+          align-items: center;
+          gap: 16px;
+          align-self: stretch;
+
+          h1 {
+            font-size: 24px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 28.8px;
+            letter-spacing: 0.12px;
+          }
+          .benefit-section {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            padding: 32px 0 0;
+
+            .section-p p {
+              font-size: 18px;
+              font-style: normal;
+              font-weight: 400;
+              line-height: 21px;
+              letter-spacing: -0.18px;
+              margin: 0;
+            }
+          }
+        }
+
+        .section-3 {
+          margin-top: 12%;
+          text-align: center;
+          button {
+            padding: 10px;
+            width: 75%;
+            margin: 0 auto;
+            color: #fff;
+            border-radius: 24px;
+            border: 2px solid #000;
+            background: #000;
+            text-align: center;
+            font-size: 16px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 24px;
+            letter-spacing: 0.08px;
+            cursor: pointer;
+          }
+        }
+
+        .section-4 {
+          margin-top: 5%;
+          text-align: center;
+          button {
+            padding: 10px;
+            width: 75%;
+            margin: 0 auto;
+            color: #000;
+            border-radius: 24px;
+            border: 2px solid #000;
+            background: #fff;
+            text-align: center;
+            font-size: 16px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 24px;
+            letter-spacing: 0.08px;
+            cursor: pointer;
+          }
+        }
+
+        .section-5 {
+          padding: 16px 0;
+          text-align: center;
+          a {
+            color: #000;
+            font-size: 14px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 21px;
+            letter-spacing: 0.28px;
+            text-decoration-line: underline;
+          }
+        }
+
+        .section-6 {
+          display: flex;
+          justify-content: space-between;
+          gap: 32px;
+          width: 70%;
+          margin: 0 auto;
+          padding-bottom: 10%;
+          a {
+            color: #000;
+            font-size: 14px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 21px;
+            letter-spacing: 0.28px;
+            text-decoration-line: underline;
+          }
+        }
+
+        .section-7 {
+          text-align: center;
+        }
+      }
+    }
+  }
+}

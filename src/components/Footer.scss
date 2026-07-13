@@ -1,0 +1,50 @@
+.footer-page {
+  .section-footer {
+    background: #f8f7f2;
+
+    .footer-list {
+      padding: 24px;
+
+      .footer-div {
+        a {
+          display: flex;
+          gap: 16px;
+          align-items: center;
+          padding-bottom: 24px;
+          justify-content: space-between;
+
+          .footer-txt {
+            h1 {
+              color: #000;
+              font-size: 22px;
+              font-style: normal;
+              font-weight: 700;
+              line-height: 36px;
+              letter-spacing: 0.12px;
+              margin: 0;
+              text-align: left;
+            }
+            span {
+              color: #000;
+              font-size: 16px;
+              font-style: normal;
+              font-weight: 700;
+              line-height: 24px;
+              letter-spacing: 0.08px;
+              text-decoration-line: underline;
+              padding-left: 10px;
+            }
+          }
+        }
+      }
+
+      .footer-div:last-child {
+        padding-bottom: 0;
+      }
+    }
+  }
+
+  a {
+    text-decoration: none !important;
+  }
+}

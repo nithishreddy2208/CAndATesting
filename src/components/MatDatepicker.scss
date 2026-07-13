@@ -1,0 +1,290 @@
+/* ----------------------------------------------------------------------
+ * MatDatepicker — visual styling tuned to mirror Angular Material's
+ * mat-datepicker calendar (large circular day cells, single-chevron
+ * navigation, "MMMM YYYY ▼" period header, muted disabled / future days).
+ * ---------------------------------------------------------------------- */
+
+/* The form-field row (input + calendar toggle button) */
+.mat-datepicker-field {
+  /* react-datepicker wraps its input in an extra <div>; make it flex so
+     the input still fills the row alongside our toggle button. */
+  .react-datepicker-wrapper {
+    flex: 1;
+    display: block;
+  }
+
+  .react-datepicker__input-container {
+    display: block;
+    width: 100%;
+  }
+
+  .react-datepicker__input-container input {
+    width: 100%;
+  }
+
+  .mat-datepicker-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgba(0, 0, 0, 0.54);
+    cursor: pointer;
+    transition: color 150ms ease;
+
+    &:hover:not(:disabled) {
+      color: #000;
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.4;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/*  Popup container                                                       */
+/* ---------------------------------------------------------------------- */
+
+.react-datepicker-popper {
+  z-index: 1000;
+  padding-top: 4px !important;
+}
+
+.mat-calendar.react-datepicker {
+  font-family: inherit;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  box-shadow:
+    0 5px 5px -3px rgba(0, 0, 0, 0.2),
+    0 8px 10px 1px rgba(0, 0, 0, 0.14),
+    0 3px 14px 2px rgba(0, 0, 0, 0.12);
+  background: #fff;
+  padding: 8px;
+  width: 296px;
+  box-sizing: border-box;
+}
+
+/* react-datepicker normally splits the calendar into a "header" + "month"
+   container — we render our own header, so suppress its default. */
+.mat-calendar .react-datepicker__header {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.mat-calendar .react-datepicker__navigation,
+.mat-calendar .react-datepicker__current-month,
+.mat-calendar .react-datepicker__header__dropdown {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------- */
+/*  Custom header                                                         */
+/* ---------------------------------------------------------------------- */
+
+.mat-calendar-header {
+  display: flex;
+  align-items: center;
+  padding: 8px 8px 4px;
+  height: 40px;
+}
+
+.mat-calendar-period {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #000;
+  cursor: pointer;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+}
+
+.mat-calendar-period-arrow {
+  transition: transform 150ms ease;
+  &--up {
+    transform: rotate(180deg);
+  }
+}
+
+.mat-calendar-spacer {
+  flex: 1;
+}
+
+.mat-calendar-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.54);
+  border-radius: 50%;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.04);
+    color: #000;
+  }
+
+  &:disabled {
+    color: rgba(0, 0, 0, 0.26);
+    cursor: default;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/*  Weekday labels (Su Mo Tu We Th Fr Sa)                                 */
+/* ---------------------------------------------------------------------- */
+
+.mat-calendar .react-datepicker__day-names {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0 4px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  margin-bottom: 4px;
+}
+
+.mat-calendar .react-datepicker__day-name {
+  flex: 1;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.54);
+  text-transform: capitalize;
+  text-align: center;
+  line-height: 28px;
+}
+
+/* ---------------------------------------------------------------------- */
+/*  Month grid                                                            */
+/* ---------------------------------------------------------------------- */
+
+.mat-calendar .react-datepicker__month {
+  margin: 0;
+  padding: 4px 0;
+}
+
+.mat-calendar .react-datepicker__week {
+  display: flex;
+  justify-content: space-between;
+}
+
+.mat-calendar .react-datepicker__day {
+  flex: 1;
+  margin: 2px 0;
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
+  border-radius: 50%;
+  font-size: 13px;
+  color: #000;
+  background: transparent;
+  border: 1px solid transparent;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.mat-calendar .react-datepicker__day:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+  border-radius: 50%;
+}
+
+/* Today: subtle gray ring (no fill, like Material). */
+.mat-calendar .react-datepicker__day--today {
+  font-weight: 500;
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+/* Selected: filled circle in Material indigo (matches Angular Material
+   indigo-pink theme primary). */
+.mat-calendar .react-datepicker__day--selected,
+.mat-calendar .react-datepicker__day--keyboard-selected {
+  background-color: #3f51b5;
+  color: #fff;
+
+  &:hover {
+    background-color: #303f9f;
+  }
+}
+
+/* Outside-of-month days are hidden (Material shows them blank). */
+.mat-calendar .react-datepicker__day--outside-month {
+  color: transparent;
+  pointer-events: none;
+}
+
+/* Disabled / out-of-range days (e.g. > maxDate) — light gray, no hover. */
+.mat-calendar .react-datepicker__day--disabled {
+  color: rgba(0, 0, 0, 0.26);
+  cursor: default;
+
+  &:hover {
+    background-color: transparent;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/*  Year-picker grid (shown after clicking the period header)             */
+/* ---------------------------------------------------------------------- */
+
+.mat-calendar .react-datepicker__year {
+  margin: 0;
+  padding: 4px 0;
+}
+
+.mat-calendar .react-datepicker__year-wrapper {
+  max-width: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.mat-calendar .react-datepicker__year-text {
+  margin: 0;
+  height: 44px;
+  line-height: 44px;
+  border-radius: 22px;
+  font-size: 13px;
+  color: #000;
+  background: transparent;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  &--selected,
+  &--keyboard-selected {
+    background-color: #3f51b5;
+    color: #fff;
+
+    &:hover {
+      background-color: #303f9f;
+    }
+  }
+
+  &--disabled {
+    color: rgba(0, 0, 0, 0.26);
+    cursor: default;
+
+    &:hover {
+      background: transparent;
+    }
+  }
+}

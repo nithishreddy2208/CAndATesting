@@ -1,0 +1,63 @@
+.headerbl-page {
+  .main-layer {
+    @media screen and (max-width: 678px) {
+      width: 100%;
+    }
+    @media screen and (min-width: 1400px) {
+      width: 40%;
+      margin: 0 auto;
+    }
+
+    .inner-layer {
+      .nav-bar-section {
+        width: 100%;
+        margin: 0 auto;
+        box-shadow: 0 1px 0 rgba(198, 198, 198, 0.5);
+        padding-top: 5%;
+
+        .nav-bar-div {
+          display: flex;
+          justify-content: space-between;
+
+          .nav-left .logo-svg {
+            padding: 10px 0 10px 16px;
+            img {
+              width: 56px;
+              height: 36px;
+              cursor: pointer;
+            }
+          }
+
+          .nav-right {
+            display: flex;
+            .img-icons {
+              text-align: center;
+              padding: 6px 10px;
+              cursor: pointer;
+              img {
+                width: 24px;
+                height: 24px;
+              }
+              p {
+                padding-top: 8px;
+                text-align: center;
+                font-size: 10px;
+                font-style: normal;
+                font-weight: 400;
+                line-height: 100%;
+                letter-spacing: 0.08px;
+                margin: 0;
+                display: flex;
+                flex-wrap: wrap;
+                max-width: 60px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  a {
+    text-decoration: none !important;
+  }
+}
