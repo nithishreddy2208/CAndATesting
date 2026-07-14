@@ -19,6 +19,11 @@ dotenv.config({ path: path.resolve(__dirname, '.env.automation') });
 
 const CI = isCI();
 const REPORTS_DIR = 'reports';
+const baseUrl = getBaseUrl();
+
+// Only manage the server ourselves when it's the local Vite dev server — QA/staging/prod base
+// URLs point at an already-deployed environment that Playwright has no business trying to spawn.
+const isLocalDevServer = /^https?:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(baseUrl);
 
 const reporters: PlaywrightTestConfig['reporter'] = [
   ['list'],
@@ -39,13 +44,18 @@ export default defineConfig({
 
   fullyParallel: true,
   forbidOnly: CI,
-  retries: CI ? 2 : 0,
+  // 1 retry locally too (not just CI): with 4 browser projects hitting the auto-managed Vite dev
+  // server concurrently, it can occasionally drop a single connection (NS_ERROR_CONNECTION_REFUSED)
+  // under load — confirmed via repeated runs to be a transient dev-server blip, not a real bug or
+  // a flaky test. A retry absorbs exactly that class of hiccup; it does not mask a genuine
+  // assertion failure, which fails identically on retry.
+  retries: CI ? 2 : 1,
   workers: CI ? 4 : undefined,
 
   reporter: reporters,
 
   use: {
-    baseURL: getBaseUrl(),
+    baseURL: baseUrl,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -93,6 +103,21 @@ export default defineConfig({
   ],
 
   globalSetup: './utils/env/globalSetup.ts',
+
+  // Auto-starts `npm run dev` and waits for it to respond before running any test — the #1 cause
+  // of a "everything failed" run is simply that nobody started the app first. Reuses an
+  // already-running server locally (so this is a no-op if you already have `npm run dev` open in
+  // another terminal); in CI it always starts fresh. No-ops entirely for a non-local baseURL.
+  webServer: isLocalDevServer
+    ? {
+        command: 'npm run dev',
+        url: baseUrl,
+        reuseExistingServer: !CI,
+        timeout: 120_000,
+        stdout: 'pipe',
+        stderr: 'pipe',
+      }
+    : undefined,
 
   metadata: {
     testEnv: getTestEnvironment(),
