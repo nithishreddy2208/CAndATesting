@@ -6,9 +6,10 @@ inside this repository (`tests/`, `pages/`, `fixtures/`, `utils/`, `test-data/`,
 API mocking strategy, git branching, MCP usage, etc.), see **`CLAUDE.md` → "PART 2 — Playwright
 Automation Framework"**.
 
-> This framework currently ships **no feature specs or page objects** — only the shared,
-> reusable layer (fixtures/utils/constants) plus the folder structure both developers will add
-> feature automation into. That is by design for this phase of the work.
+> Feature automation exists so far for **Home, Routing & Region Guards, Register, and Login**
+> (see `CLAUDE.md` → PART 2 → §25). Dashboard/Points/Vouchers/Reset Password/Password Update/
+> Social Login still only have the shared, reusable layer (fixtures/utils/constants) plus the
+> folder structure to add their automation into later.
 
 ---
 
@@ -37,15 +38,20 @@ variables are exported by the pipeline instead (see `CLAUDE.md` §23 "Integratio
 
 ## 2. How to Execute
 
-The app must be running (or already deployed) at whatever `BASE_URL` resolves to. Locally:
+**You don't need to start the app yourself for a local run.** `playwright.config.ts` has a
+`webServer` entry that runs `npm run dev` automatically and waits for it to respond before any
+test starts — this only kicks in when `BASE_URL` resolves to `localhost`/`127.0.0.1` (a
+QA/staging/prod `BASE_URL` is assumed to be an already-deployed environment Playwright shouldn't
+try to spawn). If you *already* have `npm run dev` running in another terminal, it's detected and
+reused rather than started twice.
 
 ```bash
-# Terminal 1 — run the app
-npm run dev          # serves on http://localhost:4202 by default (see vite.config.ts)
-
-# Terminal 2 — run the automation suite
 npm test             # headless, all projects (chromium/firefox/webkit/mobile-chrome), fullyParallel
 ```
+
+If you'd rather manage the app yourself (e.g. to watch its console output live), that still works
+exactly as before — just run `npm run dev` in one terminal and `npm test` in another; the
+already-running server is detected and reused.
 
 Other common invocations:
 
@@ -176,10 +182,12 @@ constants/  →  utils/  →  fixtures/  →  pages/  →  tests/  →  reports/
 - **`fixtures/`** — Playwright fixtures (`apiContext`, `mockApi`, `storageStatePathFor`,
   `testLogger`), composed into one custom `test` in `fixtures/index.ts` via `mergeTests()`.
   **Always import `test`/`expect` from `fixtures/`, not `@playwright/test` directly.**
-- **`pages/`** — Page Object Model classes (structure only right now — see `pages/README.md`).
-- **`tests/`** — spec files (structure only right now — see `tests/README.md`).
-- **`test-data/`** — typed test data + JSON mock fixtures (structure only right now — see
-  `test-data/README.md`).
+- **`pages/`** — Page Object Model classes. Implemented for Home/Auth (Login, Register, Login
+  Error); still structure-only elsewhere — see `pages/README.md`.
+- **`tests/`** — spec files. Implemented for Home/Routing/Auth (Login, Register); still
+  structure-only elsewhere — see `tests/README.md`.
+- **`test-data/`** — typed test data + JSON mock fixtures. Populated for Register/Login's mocked
+  scenarios; still structure-only elsewhere — see `test-data/README.md`.
 - **`playwright.config.ts`** — wires all of the above together: reporters, browser projects,
   timeouts, base URL, storage-state support, retry policy, parallel execution, global setup.
 
@@ -193,11 +201,11 @@ Playwright's MCP server fits into authoring new page objects — is in **`CLAUDE
 
 | Folder | What goes here | Status |
 |---|---|---|
-| `tests/` | Spec files, one subfolder per app module (`home`, `auth`, `dashboard`, `points`, `vouchers`) + `api/` for pure API specs | structure only |
-| `pages/` | Page Object classes: `base/` (shared `BasePage`), `components/` (Header/Footer/Toast/Loader), one folder per module | structure only |
+| `tests/` | Spec files, one subfolder per app module (`home`, `auth`, `dashboard`, `points`, `vouchers`) + `routing/` (cross-cutting) + `api/` for pure API specs | **home/auth/routing implemented**, rest structure only |
+| `pages/` | Page Object classes: `base/` (shared `BasePage`), `components/` (Header/Footer/Toast/Loader), one folder per module | **base/home/auth implemented**, rest structure only |
 | `fixtures/` | Reusable Playwright fixtures, composed in `fixtures/index.ts` | **implemented** |
 | `utils/` | `env/`, `logger/`, `common/`, `assertions/`, `wait/`, `actions/`, `api/` helpers | **implemented** |
-| `test-data/` | `users/`, `regions/`, `api-responses/`, `.auth/` (generated storage states) | structure only |
+| `test-data/` | `users/`, `regions/`, `api-responses/`, `.auth/` (generated storage states) | **users/api-responses implemented**, rest structure only |
 | `constants/` | `routes`, `timeouts`, `tags`, `storage`, `environments` | **implemented** |
 | `reports/` | Generated HTML report, traces, screenshots, videos, JSON/JUnit | generated, gitignored |
 | `playwright.config.ts` | Runner configuration | **implemented** |

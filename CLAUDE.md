@@ -1265,3 +1265,151 @@ zero merge conflicts, on top of the shared layer this scaffold already establish
 - Nothing under `reports/` is ever committed (see `.gitignore`) — it is 100%-reproducible output of
   a given run, not a source artifact.
 
+## 25. Feature Automation — Batch 1 (Home, Routing & Region Guards, Register, Login)
+
+This section documents the first real feature automation built on top of the shared framework
+(PART 2, §14–24). It covers exactly four modules — **Home**, **Routing & Region Guards**,
+**Register**, and **Login** — per the assignment; Dashboard/Points/Vouchers/Reset
+Password/Password Update/Social Login are untouched and remain "structure only."
+
+Traceability source: `CADEMO_UI_TestCases.xlsx` (sheet "Test Cases"), which also contains **actual
+recorded results from a prior manual/assisted Playwright-MCP run** against this app — that run's
+findings (confirmed bugs, dead code, exact validation copy) directly shaped several decisions
+below and are cited by TC ID throughout the new specs.
+
+### 25.1 Newly Created Page Objects
+
+| File | Covers | Notes |
+|---|---|---|
+| `pages/base/BasePage.ts` | Shared foundation for every page object | `gotoRoute()` (navigation + loader/route-chunk waits), `seedAuthenticatedSession()` (localStorage-only fake login for route-guard tests, not a real auth flow) |
+| `pages/home/HomePage.ts` | Home (`/​:region/​home`) | `clickJoinNow()` → `RegisterPage`, `clickSignIn()` → `LoginPage` (cross-page navigation returns the next page object, per §19) |
+| `pages/auth/LoginPage.ts` | Login (`/​:region/​login`) | `login()`, `typePasswordSlowly()` (real keystrokes, for the space-key-block case), `submitExpectingErrorPage()` → `LoginErrorPage` |
+| `pages/auth/LoginErrorPage.ts` | Login Error (`/​:region/​login/​errorpage`) | Minimal — added because it's the direct navigation target of a failed login (§3.6), not because "Login Error" was separately assigned |
+| `pages/auth/RegisterPage.ts` | Register (`/​:region/​register`), both screens | One class for form + consent screen, matching the app's own single-component design (§19); see §25.4 for why its DOB handling looks the way it does |
+
+`pages/components/` was intentionally left empty — Header/Footer/Toast are used by these pages,
+but no assigned test case exercises them, and adding page objects with no test driving them would
+be speculative/dead code (see root CLAUDE.md engineering conventions). Add them when a module that
+actually asserts on them (e.g. Footer) is assigned.
+
+### 25.2 Test Coverage
+
+| Spec | TC IDs covered | Count |
+|---|---|---|
+| `tests/home/home.spec.ts` | TC-HOME-01..03 | 3 |
+| `tests/routing/routing.spec.ts` (new folder — Routing has no dedicated app-page folder to mirror, see `tests/README.md`'s module-mirroring convention) | TC-NAV-01..09 | 9 |
+| `tests/auth/register.spec.ts` | TC-REG-01..13 (12/13 combined into one payload test, parametrized over MRS/MR/OTHER) | 13 |
+| `tests/auth/login.spec.ts` | TC-LOGIN-01..14, plus TC-ERR-01/02/04/05 (Login Error's negative-path continuations) | 14 |
+
+Total: 39 unique tests × 4 browser projects (chromium/firefox/webkit/mobile-chrome) = 156 runs, all
+verified green except one **intentional, tracked exception** — see §25.5.
+
+### 25.3 Utilities Reused
+
+- **Constants:** `buildRoute`/`buildHashRoute` (all navigation), `TAGS` (`@smoke`/`@regression` on
+  every test), `STORAGE_STATE_DIR`/`APP_STORAGE_KEYS` (via `BasePage.seedAuthenticatedSession`).
+- **Fixtures:** `mockApi` (every backend-touching Login/Register scenario), the composed
+  `test`/`expect` from `fixtures/index.ts` throughout.
+- **Utils:** `selectRadioByValue` (Register's salutation radios), `expectToast` (Register's
+  already-registered toast), `toIsoDate`/`toDisplayDate` were tried for DOB but ultimately not
+  needed by the final implementation (see §25.4), `waitForGlobalLoaderToDisappear` /
+  `waitForRouteChunkToLoad` indirectly via every `BasePage.gotoRoute()` call.
+- **One additive change to a shared utility:** `utils/api/apiMockUtils.ts` gained
+  `ApiMocker.mockAndCapture()` (+`CapturedRequest` type). No existing method changed. This was
+  judged "absolutely necessary" (per the brief's "avoid modifying shared utilities unless
+  necessary") because two assigned test cases explicitly require inspecting a request payload
+  (TC-LOGIN-10/13 — email lowercased; TC-REG-12/13 — salutation→gender mapping in the
+  `registration/nootp` body) and no existing mechanism supported that without inline `page.route()`
+  calls in a spec, which CLAUDE.md's own API Mocking Strategy (§21) already prohibits.
+
+### 25.4 Assumptions & Findings from Direct Exploration
+
+No Playwright MCP server was available in this environment. In its place, the same live app
+(`npm run dev`) was driven directly with the Playwright framework being built — writing small,
+throwaway diagnostic specs, running them against the running app, reading the results (including
+Playwright's own auto-generated `error-context.md` accessibility snapshots on failure), and
+deleting them once the real behavior was understood. This is the same exploratory discipline §20
+describes for MCP; only the tool differs. Everything below was confirmed this way, not assumed:
+
+1. **Neither Home page's CTA buttons nor Register's "Sign in instead" button carry a
+   `data-testid`.** Locators are scoped to their known structural section (e.g.
+   `.locator('.section-3').getByRole('button')`) instead of matching on locale-specific button
+   text, so the same page object works unmodified across all 9 regions.
+2. **Field-level validation errors on Login/Register also have no dedicated `data-testid`** on the
+   `<span class="error">` itself. Both `MatInput`'s built-in `error` prop rendering (Login) and
+   Register's own sibling-error-div rendering resolve reliably via the same technique:
+   `page.locator('.matField').filter({ has: fieldInputLocator }).locator('.error')`.
+3. **`react-hook-form`'s `mode: 'onChange'` does not validate on a pure focus+blur with no value
+   change.** A field that's clicked and immediately blurred (never edited) does not populate
+   `errors`/render a "required" message, even though `touchedFields` becomes true. TC-LOGIN-04
+   ("empty email required error") therefore types a throwaway character and clears it before
+   blurring — reaching the same "touched, empty, invalid" state a real user backspacing a typo
+   would — rather than a pure click+blur, which was verified to leave the form silently untouched.
+4. **The DOB field (`MatDatepicker`/`react-datepicker`) does not commit typed keyboard input
+   through `onChange` at all** in this render configuration — confirmed across several direct
+   experiments (typed text appears in the DOM input, including for a clearly-invalid under-18
+   date, but `react-hook-form`'s controlled `dob` value never updates, so the form silently never
+   becomes valid no matter what's typed). The only interaction confirmed to actually work is
+   opening the calendar and pressing **Enter**, which accepts its default keyboard-focused day —
+   which is always exactly the `maxDate` boundary (`today − 18y`) itself. Consequences:
+   - `RegistrationFormData` has **no `dob` field** — `RegisterPage.fillRegistrationForm()` always
+     sets the date of birth itself via `selectOldestAllowedDob()`, using the boundary date as
+     the one reliably-automatable valid DOB.
+   - TC-REG-04 (18+ age gate) is verified **structurally** instead of by typing an out-of-range
+     date: the calendar's "Next month" nav button is asserted `disabled` (nothing more recent than
+     the boundary is reachable) and "Previous month" `enabled`, then the boundary day itself is
+     selected and confirmed non-empty.
+   - This is a real limitation of testing this specific component via typed input, not a
+     workaround for an app bug — worth flagging if the team wants deeper DOB-value coverage later
+     (e.g. testing a *specific* DOB other than the exact 18-year boundary), which would likely
+     require either a `data-testid`-addressable native fallback input or calendar month/year
+     navigation via its header controls.
+5. **Register's "please accept" inline consent-warning banner is unreachable via real UI
+   interaction** — the Accept button stays `disabled` until the checkbox is ticked, so the
+   click-while-unchecked code path it guards against can never fire from the UI (confirmed in the
+   manual test run notes for TC-REG-08 and re-confirmed here). No test attempts to trigger it;
+   `RegisterPage` has no `acceptWithoutConsent()` method.
+6. **A real, confirmed bug exists in region routing (TC-NAV-03):** `AppRoutes.tsx`'s catch-all
+   route does `<Navigate to="home" replace />` — a *relative* redirect from inside a nested
+   `<Routes>` — which resolves by appending rather than replacing, producing an infinite React
+   re-render loop (`/SK/x/home/home/home/...`, a real "Maximum update depth exceeded" React error)
+   for any unknown in-region path, instead of landing on `/SK/home`. The test asserts the
+   **correct** behavior, but is skipped via `test.fixme(true, '...')` referencing this bug rather
+   than run-and-expected-to-fail via `test.fail()`: the loop is CPU-hogging and its wall-clock time
+   is unpredictable under parallel multi-browser execution (confirmed ~6s in isolation vs. 20s+
+   alongside other workers), enough to occasionally blow past the suite's global per-test timeout
+   instead of the test's own short assertion timeout — which reads as a genuine failure (with a
+   retry) rather than `test.fail()`'s intended clean "expected failure," exactly the flakiness this
+   was changed to avoid. Remove `test.fixme()` and un-skip the test once the catch-all route is
+   fixed to redirect to an absolute, region-aware path.
+7. **All backend-touching scenarios are fully mocked** (`token/generate`, `password/validate`,
+   `customer/getbyemail`, `lookup/customerDetails`, `registration/nootp`, `customer/update`) — see
+   `test-data/api-responses/*.json`. No spec in this batch depends on a live Capillary environment
+   or a real seeded QA account. `routing.spec.ts`'s authenticated-deep-link test (TC-NAV-09) is the
+   one exception that touches a non-assigned route (`/dashboard/points`) — it does so only as an
+   opaque guard-testing target (no Dashboard/Points page object was created), mocking just enough
+   of that page's network surface with inline `mockApi.mockJson()` calls to stop the app's global
+   401 interceptor from bouncing the fake session back to `/login`.
+8. **Test-data bug caught during this work:** the first draft of
+   `test-data/users/registration.data.ts` generated the surname as `` `Tester${randomString(4)}` ``
+   — `randomString()` (a shared helper) draws from an alphanumeric charset, and the app's name
+   validator rejects any digit. This silently made every "valid" registration fixture invalid and
+   was the actual root cause of several early Register test failures (misread at first as a DOB
+   problem). Fixed by using a fixed, letters-only surname — there was never a need for the surname
+   to be unique (only the email is).
+9. **Default region:** every test that doesn't care which market it runs against omits the region
+   argument and gets the framework's default (`SK`, via `constants/environments.constants.ts` →
+   `DEFAULT_REGION`). Only tests specifically about region behavior (`routing.spec.ts`) pass an
+   explicit region (`SI`, `EN`, lowercase `sk`, invalid `ZZ`).
+10. **`playwright.config.ts` now manages the local dev server itself** (`webServer`, added after a
+    near-total-failure run was traced to the Vite dev server simply not running — the framework
+    has no other way to know that). It runs `npm run dev` and waits for it to respond before any
+    test starts, reuses an already-running server instead of double-starting one, and is a no-op
+    for a non-local `BASE_URL` (QA/staging/prod are assumed externally managed). Confirmed by
+    killing the dev server and re-running with zero manual setup. Retries were also raised from
+    `0` to `1` locally (CI stays at `2`): repeated runs surfaced an occasional
+    `NS_ERROR_CONNECTION_REFUSED` under the load of 4 browser projects hitting the dev server
+    concurrently — a transient network-level blip, not an app or test bug (confirmed by it
+    disappearing on retry while a real assertion failure would not) — and 0 retries turned that
+    single blip into a hard failure with no recovery.
+

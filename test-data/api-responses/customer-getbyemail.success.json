@@ -1,0 +1,14 @@
+{
+  "status": { "success": "true" },
+  "customers": {
+    "customer": [
+      {
+        "email": "qa.member@example.test",
+        "firstname": "Anna",
+        "lastname": "Tester",
+        "external_id": "701210006000046491",
+        "item_status": { "code": 1000 }
+      }
+    ]
+  }
+}

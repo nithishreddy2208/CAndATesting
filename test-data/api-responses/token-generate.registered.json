@@ -1,0 +1,4 @@
+{
+  "status": { "success": true },
+  "user": { "sessionId": "mock-session-id-registered", "userRegisteredForPassword": true }
+}
