@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test';
 import { getBaseUrl, getTestEnvironment } from './constants/environments.constants';
 import { TIMEOUTS } from './constants/timeouts.constants';
+import { MEMBER_STORAGE_STATE_PATH } from './constants/storage.constants';
 import { isCI } from './utils/env/envUtils';
 
 // package.json has "type": "module", so this file has no CommonJS __dirname — derive an
@@ -39,7 +40,10 @@ export default defineConfig({
 
   fullyParallel: true,
   forbidOnly: CI,
-  retries: CI ? 2 : 0,
+  // One local retry (2 in CI): the Capillary customer API intermittently returns
+  // "Some error occurred" on customer/getbyemail, so a transient blip on a page's data load
+  // self-heals on retry instead of failing the run. Genuine failures still fail after retrying.
+  retries: CI ? 2 : 1,
   workers: CI ? 4 : undefined,
 
   reporter: reporters,
@@ -61,34 +65,37 @@ export default defineConfig({
   },
 
   projects: [
-    // -----------------------------------------------------------------------------------------
-    // Example of the standard Playwright "setup project" pattern for storage-state-based auth.
-    // Uncomment and point `testMatch` at a real `*.setup.ts` once one exists, then add
-    // `dependencies: ['setup']` to the browser projects below so they reuse its storageState.
-    // -----------------------------------------------------------------------------------------
-    // {
-    //   name: 'setup',
-    //   testMatch: /.*\.setup\.ts/,
-    // },
+    // Login-once setup: authenticates the shared member account a single time and writes its
+    // session to MEMBER_STORAGE_STATE_PATH (see tests/auth/member.setup.ts). Every browser project
+    // depends on it and loads that session as `storageState`, so specs start authenticated without
+    // logging in per test. Runs fresh (no storageState) so the login itself is unauthenticated.
+    {
+      name: 'setup',
+      testMatch: /.*\.setup\.ts/,
+    },
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-      // dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], storageState: MEMBER_STORAGE_STATE_PATH },
+      dependencies: ['setup'],
     },
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-      // dependencies: ['setup'],
-    },
+    // Firefox is disabled: its Playwright build needs the Microsoft Visual C++ Redistributable
+    // (msvcp140_1.dll), which isn't installed on the current machines, so it fails at
+    // `browserType.launch`. Re-enable this block once that redistributable is installed
+    // (`winget install Microsoft.VCRedist.2015+.x64`).
+    // {
+    //   name: 'firefox',
+    //   use: { ...devices['Desktop Firefox'], storageState: MEMBER_STORAGE_STATE_PATH },
+    //   dependencies: ['setup'],
+    // },
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-      // dependencies: ['setup'],
+      use: { ...devices['Desktop Safari'], storageState: MEMBER_STORAGE_STATE_PATH },
+      dependencies: ['setup'],
     },
     {
       name: 'mobile-chrome',
-      use: { ...devices['Pixel 7'] },
-      // dependencies: ['setup'],
+      use: { ...devices['Pixel 7'], storageState: MEMBER_STORAGE_STATE_PATH },
+      dependencies: ['setup'],
     },
   ],
 

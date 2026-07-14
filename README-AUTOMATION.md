@@ -6,9 +6,12 @@ inside this repository (`tests/`, `pages/`, `fixtures/`, `utils/`, `test-data/`,
 API mocking strategy, git branching, MCP usage, etc.), see **`CLAUDE.md` → "PART 2 — Playwright
 Automation Framework"**.
 
-> This framework currently ships **no feature specs or page objects** — only the shared,
-> reusable layer (fixtures/utils/constants) plus the folder structure both developers will add
-> feature automation into. That is by design for this phase of the work.
+> A first feature-automation pass now covers 5 modules — Reset/Update Password, Dashboard/Account,
+> Vouchers, Points, and Subscribe/Unsubscribe (`tests/auth/resetpassword.spec.ts`,
+> `tests/dashboard/dashboard.spec.ts`, `tests/dashboard/unsubscribe.spec.ts`,
+> `tests/vouchers/vouchers.spec.ts`, `tests/points/points.spec.ts`, and their page objects under
+> `pages/`). See `CLAUDE.md` → **"PART 3 — Automation Pass"** for exact coverage, known skips, and
+> assumptions. Other modules (Login, Register, Home, Login Error) still ship no feature code.
 
 ---
 
@@ -32,6 +35,14 @@ cp .env.automation.example .env.automation
 
 `.env.automation` is gitignored — every developer keeps their own local copy. In CI, the same
 variables are exported by the pipeline instead (see `CLAUDE.md` §23 "Integration Strategy").
+
+**Required for the Dashboard/Points/Vouchers/Unsubscribe specs:** set `TEST_MEMBER_EMAIL` /
+`TEST_MEMBER_PASSWORD` in `.env.automation` to a real, registered loyalty member account before
+running them — every one of those specs logs in via the UI in its own `beforeEach` and fails fast
+with a clear "Missing required environment variable" error otherwise. `tests/auth/resetpassword.spec.ts`
+runs without it except for TC-RST-09 (needs the account's real current password). See `CLAUDE.md`
+→ "PART 3 — Automation Pass" §29 for which scenarios are safe to run against a shared account vs.
+which are skipped as destructive.
 
 ---
 
@@ -193,11 +204,11 @@ Playwright's MCP server fits into authoring new page objects — is in **`CLAUDE
 
 | Folder | What goes here | Status |
 |---|---|---|
-| `tests/` | Spec files, one subfolder per app module (`home`, `auth`, `dashboard`, `points`, `vouchers`) + `api/` for pure API specs | structure only |
-| `pages/` | Page Object classes: `base/` (shared `BasePage`), `components/` (Header/Footer/Toast/Loader), one folder per module | structure only |
+| `tests/` | Spec files, one subfolder per app module (`home`, `auth`, `dashboard`, `points`, `vouchers`) + `api/` for pure API specs | `auth/`, `dashboard/`, `points/`, `vouchers/` have specs (PART 3); `home/`, `api/` still structure only |
+| `pages/` | Page Object classes: `base/` (shared `BasePage`), `components/` (Header/OTP popup), one folder per module | `base/`, `components/`, `auth/`, `dashboard/`, `points/`, `vouchers/` implemented (PART 3); `home/` still structure only |
 | `fixtures/` | Reusable Playwright fixtures, composed in `fixtures/index.ts` | **implemented** |
 | `utils/` | `env/`, `logger/`, `common/`, `assertions/`, `wait/`, `actions/`, `api/` helpers | **implemented** |
-| `test-data/` | `users/`, `regions/`, `api-responses/`, `.auth/` (generated storage states) | structure only |
+| `test-data/` | `users/`, `regions/`, `api-responses/`, `.auth/` (generated storage states) | `users/member.data.ts` implemented (PART 3); `regions/`, `api-responses/`, `.auth/` still structure only |
 | `constants/` | `routes`, `timeouts`, `tags`, `storage`, `environments` | **implemented** |
 | `reports/` | Generated HTML report, traces, screenshots, videos, JSON/JUnit | generated, gitignored |
 | `playwright.config.ts` | Runner configuration | **implemented** |

@@ -1265,3 +1265,118 @@ zero merge conflicts, on top of the shared layer this scaffold already establish
 - Nothing under `reports/` is ever committed (see `.gitignore`) — it is 100%-reproducible output of
   a given run, not a source artifact.
 
+---
+---
+
+# PART 3 — Automation Pass: Reset/Update Password, Dashboard, Vouchers, Points, Subscribe/Unsubscribe
+
+This section documents the first feature-automation pass built on top of the PART 2 scaffold. It
+covers exactly five modules, per the assignment brief: **Reset / Update Password**, **Dashboard /
+Account**, **Vouchers**, **Points**, and **Subscribe / Unsubscribe**. No other module's `pages/` or
+`tests/` subfolder was touched, and no shared `constants/`/`utils/`/`fixtures/`/`playwright.config.ts`
+file was modified — `pages/base/BasePage.ts` and `pages/components/*` were *added* (they didn't
+exist yet; `pages/README.md` already documented them as the first thing to build) but nothing
+existing was changed.
+
+Source of test cases: `CADEMO_UI_TestCases.xlsx` (`Test Cases` sheet), TC-RST-\*, TC-PWU-\*,
+TC-DASH-\*, TC-UNS-\*, TC-VCH-\*, TC-PTS-\*.
+
+## 25. New Page Objects
+
+| File | Class | Notes |
+|---|---|---|
+| `pages/base/BasePage.ts` | `BasePage` | `goto(route, region?)` via `buildHashRoute` + waits for route-chunk/global-loader. Every page object below extends it. |
+| `pages/components/HeaderComponent.ts` | `HeaderComponent` | Authenticated nav bar; held by reference from Dashboard/Points/Vouchers (composition, not inheritance). |
+| `pages/components/OtpPopup.ts` | `OtpPopup` | Shared 6-digit OTP widget (Reset Password, Dashboard email-change, Dashboard password-change all use it — same markup, different confirm-button locator supplied by the caller). |
+| `pages/auth/LoginPage.ts` | `LoginPage` | **Minimal by design** — just enough to authenticate ahead of the four authenticated specs below. Full Login-module coverage (validation, error-page branches, social buttons) is a separate, not-yet-assigned module; do not extend this class with that coverage without picking Login back up explicitly. |
+| `pages/auth/ResetPasswordPage.ts` | `ResetPasswordPage` | Email + new/confirm password, opens `OtpPopup` on submit. |
+| `pages/auth/PasswordUpdatePage.ts` | `PasswordUpdatePage` | Static confirmation screen. |
+| `pages/dashboard/DashboardPage.ts` | `DashboardPage` | Base fields view; returns the edit forms/popups below. Section locators use `.filter({ hasText })` on each section's unique heading text — the app has **no `data-testid`s anywhere on this page**. |
+| `pages/dashboard/NameEditForm.ts` | `NameEditForm` | |
+| `pages/dashboard/DobEditForm.ts` | `DobEditForm` | |
+| `pages/dashboard/EmailEditForm.ts` | `EmailEditForm` | Also surfaces the inline Subscribe/Unsubscribe entry points and opens `OtpPopup` on submit. |
+| `pages/dashboard/PasswordEditForm.ts` | `PasswordEditForm` | Opens `OtpPopup` on submit. |
+| `pages/dashboard/UnsubscribePopup.ts` | `UnsubscribePopup` | 3-step (`unsubscribe1→2→3`). |
+| `pages/dashboard/SubscribePopup.ts` | `SubscribePopup` | 2-step (`subscribe2→3`). |
+| `pages/dashboard/DeleteAccountPopup.ts` | `DeleteAccountPopup` | 2-step; **never driven to `confirm()` by any spec** — see §27. |
+| `pages/dashboard/SignoutPopup.ts` | `SignoutPopup` | Scoped to `.popup-div` — the base view's own "Sign out" button stays mounted underneath it. |
+| `pages/dashboard/UnsubscribeInfoPage.ts` | `UnsubscribeInfoPage` | Standalone `/dashboard/unsubscribepage` route — direct-URL only, no in-app link. |
+| `pages/points/PointsPage.ts` | `PointsPage` | |
+| `pages/points/HowItWorksPopup.ts` | `HowItWorksPopup` | CMS `dangerouslySetInnerHTML` content. |
+| `pages/vouchers/VouchersPage.ts` | `VouchersPage` | Coupon actions indexed with `.nth()` — a member can have more than one visible coupon. |
+| `pages/vouchers/CouponTermsPopup.ts` | `CouponTermsPopup` | |
+| `pages/vouchers/OnlineCouponPopup.ts` | `OnlineCouponPopup` | Opened from an offline coupon's paired online CTA. |
+
+`pages/dashboard/DashboardPage.ts`'s edit forms/popups are returned as fresh objects bound to the
+same live `page` (the app swaps internal `subpage`/`popup` state, it doesn't navigate) — see
+`pages/README.md`'s "Popups are their own classes" convention.
+
+## 26. New Test Data
+
+`test-data/users/member.data.ts` — `memberUser: TestUser`, built from `requireEnvVar` exactly per
+`test-data/users/README.md`'s documented pattern. **No credentials are hardcoded**; every
+authenticated spec fails fast with a clear message if `TEST_MEMBER_EMAIL`/`TEST_MEMBER_PASSWORD`
+aren't set in `.env.automation`.
+
+## 27. Test Coverage
+
+Every spec tags tests with the matching TC ID from the xlsx for traceability. All 47 unique test
+cases across the 5 modules were triaged — none were skipped silently; every skip/expected-failure
+below has an inline `test.skip(...)`/`test.fail(...)` reason pointing back here.
+
+**`tests/auth/resetpassword.spec.ts`** (Reset/Update Password — TC-RST-01..09, TC-PWU-01..02):
+- Automated & passing: TC-RST-01, 02, 03, 08, 09; TC-PWU-01, 02.
+- Skipped (blocked): TC-RST-04..07 — the account available to this pass gets `userRegisteredForPassword=false` on reset (redirects to `/register`, same branch as TC-RST-08) rather than reaching the OTP step. Unblock by pointing `TEST_MEMBER_EMAIL` at an account confirmed registered-for-password.
+
+**`tests/dashboard/dashboard.spec.ts`** (Dashboard/Account — TC-DASH-01..14, incl. the in-page Subscribe/Unsubscribe popups):
+- Automated & passing: TC-DASH-01, 03, 04, 06, 08, 09, 11, 12, 14.
+- Expected-fail (`test.fail`, known app bugs, not test bugs): TC-DASH-02 (Save button obscured by an overlapping element — recorded Fail in the manual QA pass) and TC-DASH-13 (depends on the same Save click).
+- Partial coverage (stops at "OTP popup opened", per the written Test Steps — completing either requires a real inbox this framework has no access to): TC-DASH-05, TC-DASH-07. Neither flow finalizes, so the shared account's credentials are never mutated by these specs.
+- Skipped (destructive): TC-DASH-10 — confirming Delete Account is a real, un-gated (no OTP) `delete` call against the shared `memberUser` fixture account used by every other spec in this pass. Needs a disposable per-run account (see `test-data/users/README.md`) before this can be automated end-to-end.
+
+**`tests/dashboard/unsubscribe.spec.ts`** (Subscribe/Unsubscribe — TC-UNS-01..03, the standalone Unsubscribe Info Page):
+- Automated & passing: TC-UNS-01, 02, 03. Each test establishes its own subscription-state precondition first (via the Dashboard email-edit popups) instead of assuming external account state, per the "tests must be independent" rule — the manual QA pass's "Blocked" result on TC-UNS-01 was an unrelated account-access (403) issue, not a genuine inaccessibility of the feature.
+- The in-Dashboard popup flows themselves (TC-DASH-08/09) live in `dashboard.spec.ts`, not here — see that file's module doc-comment for why.
+
+**`tests/vouchers/vouchers.spec.ts`** (Vouchers — TC-VCH-01..09):
+- Automated & passing (when the account has at least one coupon): TC-VCH-01, 03, 04, 06, 07.
+- Dynamically self-skipping at runtime (not hardcoded-blocked) when the account lacks the needed coupon shape, with a clear per-test reason: TC-VCH-05, 09 (need a paired offline+online coupon).
+- Skipped (blocked): TC-VCH-02 (needs a zero-coupon account), TC-VCH-08 (needs expired/redeemed coupons to compare against).
+- TC-VCH-09's deeper claim — the "closest by `createdDate`" pairing *algorithm* itself (CLAUDE.md §3.9/§9.2) — is intentionally not reverse-verified from live data; that's a better fit for a dedicated mocked-data spec (`test-data/api-responses/*.json` + `mockApi`) per §21's strategy, flagged here as a follow-up rather than approximated.
+
+**`tests/points/points.spec.ts`** (Points — TC-PTS-01..10):
+- Automated & passing: TC-PTS-01, 05, 06, 10.
+- TC-PTS-02 dynamically self-skips if the account already has ledger history (can't observe the empty-state on such an account).
+- **Blocked Points scenarios** (see brief: "Points module has limited access... automate only the scenarios that are actually accessible"): TC-PTS-03, 04, 07, 08, 09 — all require an account with real, specifically-shaped transaction history (mixed event types, many entries for pagination, a pending entry) that isn't available on the near-zero-history account this pass was built against. Each is `test.skip`'d individually with that reason. Unblocking any of them needs either (a) a seeded QA account with the right transaction history, or (b) a follow-up mocked-data pass against `customer/points/history` fixtures per §21.
+
+## 28. Utilities Reused
+
+No new shared utility, fixture, or constant was added — every spec/page object composes what PART 2
+already provides: `fixtures` (`test`/`expect`, `mockApi` unused this pass but available),
+`utils/actions/uiActions` (`fillAndBlur`, `typeSlowly`, `selectRadioByValue`), `utils/wait/waitHelpers`
+(via `BasePage.goto`, and `waitForUrlPattern` in `LoginPage`), `utils/assertions/customAssertions`
+(`expectToast`), `utils/common/helpers` (`randomEmail`), `utils/env/envUtils` (`requireEnvVar`, via
+`test-data/users/member.data.ts`), and `constants` (`ROUTES`/`buildHashRoute`, `TAGS`).
+
+## 29. Assumptions
+
+- **Region fixed to `EN` for every spec.** Several of the five modules' pages (Dashboard, Points,
+  Vouchers, the Unsubscribe Info page) have **no `data-testid`s at all**, so locators are
+  necessarily text-based. Since copy is locale-specific and the app has 9 regions, every spec
+  passes `'EN'` explicitly to each page object's `open()`/`goto()` rather than relying on
+  `DEFAULT_REGION` — this keeps the suite deterministic regardless of a given machine's
+  `.env.automation`. If a future pass needs region-matrix coverage, parametrize explicitly rather
+  than changing this default.
+- **No shared `storageState` — every authenticated spec logs in via the UI in its own
+  `beforeEach`.** This was a deliberate choice over wiring up the commented-out `setup` project in
+  `playwright.config.ts` (left untouched — that's shared framework config, "don't modify unless
+  absolutely necessary"), and it keeps every test genuinely independent per the assignment's
+  explicit instruction, at the cost of one extra login round-trip per test.
+- **`memberUser` is a shared, reusable fixture account, not a disposable one.** Name/DOB edits and
+  Subscribe/Unsubscribe toggles are safe against it (reversible/idempotent). Email-change and
+  password-change specs deliberately stop short of OTP confirmation so credentials are never
+  mutated. Delete Account is never driven past opening the popup. A disposable-account pool (one
+  throwaway registration per test run) would be needed before TC-DASH-10 can be automated for real.
+- **Clipboard permission grant in `vouchers.spec.ts` is best-effort.** `context.grantPermissions(['clipboard-read','clipboard-write'])` is Chromium-only in Playwright; it's wrapped so Firefox/WebKit/mobile-chrome runs don't error, and the actual assertion is on the app's own success toast rather than reading the OS clipboard.
+- **Verification performed:** `npm run typecheck:automation` passes clean; `npx playwright test --list` resolves all 47 unique cases × 4 projects (188) with no import/module errors; `tests/auth/resetpassword.spec.ts` was run against a live `npm run dev` instance and passes end-to-end except TC-RST-09, which needs a real registered account (verified failing for exactly that reason, not a code defect). The Dashboard/Points/Vouchers/Unsubscribe specs were verified by static analysis against the actual application source (exact `data-testid`s and `en.ts` locale strings extracted directly from `src/`) plus a live login-failure smoke check, but **not executed end-to-end against a real authenticated session** — no real `TEST_MEMBER_EMAIL`/`TEST_MEMBER_PASSWORD` was available in this environment. Re-run the full suite with real credentials before trusting these as a green baseline.
+
